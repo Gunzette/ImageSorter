@@ -1,13 +1,14 @@
 package main
 
 import (
+	"image"
 	"log"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 )
 
-var img *ebiten.Image
+var img, quad *ebiten.Image
 
 func init() {
 	var err error
@@ -15,6 +16,8 @@ func init() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
+	quad = ebiten.NewImageFromImage(img.SubImage(image.Rect(0, 0, 320, 320)))
 }
 
 type Game struct{}
@@ -24,7 +27,7 @@ func (g *Game) Update() error {
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
-	screen.DrawImage(img, nil)
+	screen.DrawImage(quad, nil)
 	ebitenutil.DebugPrint(screen, "Hello, World!")
 }
 
