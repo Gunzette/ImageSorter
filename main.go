@@ -10,13 +10,15 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 )
 
-var img, quad *ebiten.Image
+var img *ebiten.Image
 var columns [64]*ebiten.Image
 var cur_indexes [64]int
+var i1 int = 0
+var swapped, finished bool = false, false
 
 func init() {
 	var err error
-	img, _, err = ebitenutil.NewImageFromFile("res/test.png")
+	img, _, err = ebitenutil.NewImageFromFile("res/mara.png")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -24,14 +26,32 @@ func init() {
 	cur_indexes = [64]int(rand.Perm(64))
 
 	for i := range 64 {
-		columns[i] = ebiten.NewImageFromImage(img.SubImage(image.Rect(10*i, 0, 10*i+9, 640)))
+		columns[i] = ebiten.NewImageFromImage(img.SubImage(image.Rect(10*i, 0, 10*i+10, 640)))
 	}
-	quad = ebiten.NewImageFromImage(img.SubImage(image.Rect(0, 0, 10, 640)))
+}
+
+func bubbleStep() {
+	if i1 >= len(cur_indexes)-1 {
+		if !swapped {
+			finished = true
+		}
+		swapped = false
+		i1 = 0
+	}
+	if cur_indexes[i1] > cur_indexes[i1+1] {
+		cur_indexes[i1], cur_indexes[i1+1] = cur_indexes[i1+1], cur_indexes[i1]
+		swapped = true
+	}
+	i1++
 }
 
 type Game struct{}
 
 func (g *Game) Update() error {
+	if !finished {
+		bubbleStep()
+	}
+
 	return nil
 }
 
