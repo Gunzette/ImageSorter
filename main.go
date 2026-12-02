@@ -3,12 +3,16 @@ package main
 import (
 	"image"
 	"log"
+	"math/rand"
+	"strconv"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 )
 
 var img, quad *ebiten.Image
+var columns [64]*ebiten.Image
+var cur_indexes [64]int
 
 func init() {
 	var err error
@@ -17,7 +21,12 @@ func init() {
 		log.Fatal(err)
 	}
 
-	quad = ebiten.NewImageFromImage(img.SubImage(image.Rect(0, 0, 320, 320)))
+	cur_indexes = [64]int(rand.Perm(64))
+
+	for i := range 64 {
+		columns[i] = ebiten.NewImageFromImage(img.SubImage(image.Rect(10*i, 0, 10*i+9, 640)))
+	}
+	quad = ebiten.NewImageFromImage(img.SubImage(image.Rect(0, 0, 10, 640)))
 }
 
 type Game struct{}
@@ -27,8 +36,14 @@ func (g *Game) Update() error {
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
-	screen.DrawImage(quad, nil)
-	ebitenutil.DebugPrint(screen, "Hello, World!")
+
+	for i := range columns {
+		op := &ebiten.DrawImageOptions{}
+		op.GeoM.Translate(float64(i)*10, 0)
+
+		screen.DrawImage(columns[cur_indexes[i]], op)
+	}
+	ebitenutil.DebugPrint(screen, strconv.FormatFloat(ebiten.ActualFPS(), 'f', 3, 64))
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeight int) {
